@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتبتي - قارئ الكتب والروايات</title>
+    <!-- مكتبات قراءة الكتب الإلكترونية EPUB -->
+    <script src="https://cloudflare.com"></script>
+    <script src="https://jsdelivr.net"></script>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #1e293b;
+            --primary: #2563eb;
+            --border: #e2e8f0;
+        }
+        body.dark {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --primary: #3b82f6;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); transition: 0.3s; }
+        
+        /* الهيدر */
+        header {
+            background: var(--card);
+            padding: 15px 5%;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        header h1 { font-size: 1.5rem; color: var(--primary); }
+        button {
+            background: var(--primary); color: #fff; border: none;
+            padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+        button.outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+        /* البحث والتصنيفات */
+        .controls { max-width: 1200px; margin: 20px auto; padding: 0 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+        input, select {
+            padding: 10px 15px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--card); color: var(--text); font-size: 1rem; flex: 1; min-width: 200px;
+        }
+
+        /* شبكة الكتب */
+        .grid {
+            max-width: 1200px; margin: 20px auto; padding: 0 20px;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;
+        }
+        .book-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+            overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s;
+        }
+        .book-card:hover { transform: translateY(-5px); }
+        .book-card img { width: 100%; height: 280px; object-fit: cover; background: #cbd5e1; }
+        .book-info { padding: 15px; flex: 1; display: flex; flex-direction: column; }
+        .badge {
+            background: rgba(37, 99, 235, 0.1); color: var(--primary);
+            padding: 3px 8px; border-radius: 5px; font-size: 0.8rem; width: fit-content; margin-bottom: 8px;
+        }
+        .book-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 5px; }
+        .book-author { font-size: 0.9rem; opacity: 0.8; margin-bottom: 10px; }
+        .book-desc { font-size: 0.85rem; opacity: 0.7; margin-bottom: 15px; flex: 1; }
+
+        /* نافذة القارئ */
+        #reader-modal {
+            display: none; position: fixed; inset: 0; background: var(--bg); z-index: 1000;
+            flex-direction: column;
+        }
+        .reader-bar {
+            background: var(--card); padding: 10px 20px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        }
+        #viewer { flex: 1; width: 100%; max-width: 900px; margin: 0 auto; overflow: hidden; }
+        .reader-nav {
+            background: var(--card); padding: 10px; border-top: 1px solid var(--border);
+            display: flex; justify-content: center; gap: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>📚 مكتبتي الرقمية</h1>
+    <button class="outline" onclick="toggleTheme()">🌓 الوضع الليلي</button>
+</header>
+
+<div class="controls">
+    <input type="text" id="search" placeholder="ابحث باسم الكتاب أو المؤلف..." oninput="filterBooks()">
+    <select id="category" onchange="filterBooks()">
+        <option value="all">جميع التصنيفات</option>
+        <option value="روايات مترجمة">روايات مترجمة</option>
+        <option value="أدب عربي">أدب عربي</option>
+    </select>
+</div>
+
+<div class="grid" id="books-grid"></div>
+
+<!-- شاشة القراءة -->
+<div id="reader-modal">
+    <div class="reader-bar">
+        <button class="outline" onclick="closeReader()">✖ إغلاق</button>
+        <span id="reading-title" style="font-weight:bold;"></span>
+        <div>
+            <button class="outline" onclick="changeFont(-10)">أ-</button>
+            <button class="outline" onclick="changeFont(10)">أ+</button>
+        </div>
+    </div>
+    <div id="viewer"></div>
+    <div class="reader-nav">
+        <button onclick="rendition.prev()">السابق ➔</button>
+        <button onclick="rendition.next()">⬅ التالي</button>
+    </div>
+</div>
+
+<script>
+    let allBooks = [];
+    let book, rendition;
+    let fontSize = 110;
+
+    // تحميل الكتب من ملف JSON في GitHub
+    async function loadBooks() {
+        try {
+            const res = await fetch('books.json');
+            allBooks = await res.json();
+            renderBooks(allBooks);
+        } catch (e) {
+            document.getElementById('books-grid').innerHTML = '<p>حدث خطأ في تحميل قائمة الكتب.</p>';
+        }
+    }
+
+    function renderBooks(books) {
+        const grid = document.getElementById('books-grid');
+        grid.innerHTML = books.map(b => `
+            <div class="book-card">
+                <img src="${b.cover}" alt="${b.title}" onerror="this.src='https://placeholder.com'">
+                <div class="book-info">
+                    <span class="badge">${b.category}</span>
+                    <div class="book-title">${b.title}</div>
+                    <div class="book-author">${b.author}</div>
+                    <div class="book-desc">${b.description}</div>
+                    <button onclick="openReader('${b.epubUrl}', '${b.title}')">📖 اقرأ الآن</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function filterBooks() {
+        const q = document.getElementById('search').value.toLowerCase();
+        const cat = document.getElementById('category').value;
+        const filtered = allBooks.filter(b => {
+            const matchText = b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+            const matchCat = cat === 'all' || b.category === cat;
+            return matchText && matchCat;
+        });
+        renderBooks(filtered);
+    }
+
+    function openReader(url, title) {
+        document.getElementById('reader-modal').style.display = 'flex';
+        document.getElementById('reading-title').innerText = title;
+        document.getElementById('viewer').innerHTML = '';
+
+        book = ePub(url);
+        rendition = book.renderTo("viewer", { width: "100%", height: "100%", spread: "none" });
+        rendition.display();
+        applyReaderTheme();
+    }
+
+    function closeReader() {
+        document.getElementById('reader-modal').style.display = 'none';
+        if (book) book.destroy();
+    }
+
+    function changeFont(delta) {
+        fontSize += delta;
+        if (rendition) rendition.themes.fontSize(fontSize + "%");
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark');
+        applyReaderTheme();
+    }
+
+    function applyReaderTheme() {
+        if (!rendition) return;
+        const isDark = document.body.classList.contains('dark');
+        rendition.themes.default({
+            body: {
+                color: isDark ? "#f1f5f9 !important" : "#1e293b !important",
+                background: isDark ? "#0f172a !important" : "#f8f9fa !important",
+                direction: "rtl",
+                "font-family": "Tajawal, sans-serif"
+            }
+        });
+    }
+
+    loadBooks();
+</script>
+</body>
+</html>
