@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "title": "البؤساء",
+    "author": "فيكتور هوجو (مترجم)",
+    "category": "روايات مترجمة",
+    "cover": "https://hindawi.org",
+    "epubUrl": "https://hindawi.org",
+    "description": "ملحمة إنسانية خالدة تصور الظلم الاجتماعي والبحث عن الخلاص في فرنسا القرن التاسع عشر."
+  },
+  {
+    "id": 2,
+    "title": "أولاد حارتنا",
+    "author": "نجيب محفوظ",
+    "category": "أدب عربي",
+    "cover": "https://hindawi.org",
+    "epubUrl": "https://hindawi.org",
+    "description": "رواية رمزية فلسفية تتناول صراع الإنسان مع السلطة والبحث عن العدالة."
+  },
+  {
+    "id": 3,
+    "title": "الجريمة والعقاب",
+    "author": "فيودور دوستويفسكي (مترجم)",
+    "category": "روايات مترجمة",
+    "cover": "https://hindawi.org",
+    "epubUrl": "https://hindawi.org",
+    "description": "دراسة نفسية عميقة في دوافع الجريمة والصراع الداخلي والندم."
+  },
+  {
+    "id": 4,
+    "title": "الأيام",
+    "author": "طه حسين",
+    "category": "أدب عربي",
+    "cover": "https://hindawi.org",
+    "epubUrl": "https://hindawi.org",
+    "description": "سيرة ذاتية لعميد الأدب العربي يروي فيها رحلته من القرية وفقدان البصر إلى الدراسة في الأزهر."
+  }
+]
