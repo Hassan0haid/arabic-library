@@ -1,38 +1,38 @@
 [
   {
     "id": 1,
+    "title": "الأيام",
+    "author": "طه حسين",
+    "category": "أدب عربي",
+    "cover": "",
+    "epubUrl": "the-days.epub",
+    "description": "سيرة ذاتية لعميد الأدب العربي يروي فيها رحلته من القرية وفقدان البصر إلى الدراسة في الأزهر."
+  },
+  {
+    "id": 2,
+    "title": "دعاء الكروان",
+    "author": "طه حسين",
+    "category": "أدب عربي",
+    "cover": "",
+    "epubUrl": "doa-al-karawan.epub",
+    "description": "رواية أدبية خالدة تدور حول الصراع بين التقاليد القاسية والمشاعر الإنسانية في صعيد مصر."
+  },
+  {
+    "id": 3,
     "title": "البؤساء",
     "author": "فيكتور هوجو (مترجم)",
     "category": "روايات مترجمة",
-    "cover": "covers/les-miserables.jpg",
+    "cover": "",
     "epubUrl": "les-miserables.epub",
     "description": "ملحمة إنسانية خالدة تصور الظلم الاجتماعي والبحث عن الخلاص في فرنسا القرن التاسع عشر."
   },
   {
-    "id": 2,
-    "title": "أولاد حارتنا",
-    "author": "نجيب محفوظ",
-    "category": "أدب عربي",
-    "cover": "covers/children-of-gebelawi.jpg",
-    "epubUrl": "children-of-gebelawi.epub",
-    "description": "رواية رمزية فلسفية تتناول صراع الإنسان مع السلطة والبحث عن العدالة."
-  },
-  {
-    "id": 3,
-    "title": "الجريمة والعقاب",
-    "author": "فيودور دوستويفسكي (مترجم)",
-    "category": "روايات مترجمة",
-    "cover": "covers/crime-and-punishment.jpg",
-    "epubUrl": "crime-and-punishment.epub",
-    "description": "دراسة نفسية عميقة في دوافع الجريمة والصراع الداخلي والندم."
-  },
-  {
     "id": 4,
-    "title": "الأيام",
-    "author": "طه حسين",
+    "title": "عصفور من الشرق",
+    "author": "توفيق الحكيم",
     "category": "أدب عربي",
-    "cover": "covers/the-days.jpg",
-    "epubUrl": "the-days.epub",
-    "description": "سيرة ذاتية لعميد الأدب العربي يروي فيها رحلته من القرية وفقدان البصر إلى الدراسة في الأزهر."
+    "cover": "",
+    "epubUrl": "bird-from-the-east.epub",
+    "description": "رواية فلسفية تقارن بين روحانية الشرق ومادية الغرب من خلال تجربة شاب عربي في باريس."
   }
 ]
