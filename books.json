@@ -4,8 +4,8 @@
     "title": "البؤساء",
     "author": "فيكتور هوجو (مترجم)",
     "category": "روايات مترجمة",
-    "cover": "https://hindawi.org",
-    "epubUrl": "https://hindawi.org",
+    "cover": "covers/les-miserables.jpg",
+    "epubUrl": "les-miserables.epub",
     "description": "ملحمة إنسانية خالدة تصور الظلم الاجتماعي والبحث عن الخلاص في فرنسا القرن التاسع عشر."
   },
   {
@@ -13,8 +13,8 @@
     "title": "أولاد حارتنا",
     "author": "نجيب محفوظ",
     "category": "أدب عربي",
-    "cover": "https://hindawi.org",
-    "epubUrl": "https://hindawi.org",
+    "cover": "covers/children-of-gebelawi.jpg",
+    "epubUrl": "children-of-gebelawi.epub",
     "description": "رواية رمزية فلسفية تتناول صراع الإنسان مع السلطة والبحث عن العدالة."
   },
   {
@@ -22,8 +22,8 @@
     "title": "الجريمة والعقاب",
     "author": "فيودور دوستويفسكي (مترجم)",
     "category": "روايات مترجمة",
-    "cover": "https://hindawi.org",
-    "epubUrl": "https://hindawi.org",
+    "cover": "covers/crime-and-punishment.jpg",
+    "epubUrl": "crime-and-punishment.epub",
     "description": "دراسة نفسية عميقة في دوافع الجريمة والصراع الداخلي والندم."
   },
   {
@@ -31,8 +31,8 @@
     "title": "الأيام",
     "author": "طه حسين",
     "category": "أدب عربي",
-    "cover": "https://hindawi.org",
-    "epubUrl": "https://hindawi.org",
+    "cover": "covers/the-days.jpg",
+    "epubUrl": "the-days.epub",
     "description": "سيرة ذاتية لعميد الأدب العربي يروي فيها رحلته من القرية وفقدان البصر إلى الدراسة في الأزهر."
   }
 ]
