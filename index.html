@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>مكتبتي - قارئ الكتب والروايات</title>
+    <!-- مكتبات تشغيل EPUB -->
     <script src="https://cloudflare.com"></script>
     <script src="https://jsdelivr.net"></script>
+    <!-- مكتبة تشغيل PDF -->
+    <script src="https://cloudflare.com"></script>
     <link href="https://googleapis.com" rel="stylesheet">
     <style>
         :root {
@@ -78,6 +81,10 @@
         }
         .cover-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 8px; z-index: 1; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
         .cover-author { font-size: 0.9rem; opacity: 0.9; z-index: 1; }
+        .format-tag {
+            position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.6);
+            color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; z-index: 2;
+        }
 
         .book-info { padding: 15px; flex: 1; display: flex; flex-direction: column; }
         .badge {
@@ -88,6 +95,7 @@
         .book-author { font-size: 0.9rem; opacity: 0.8; margin-bottom: 10px; }
         .book-desc { font-size: 0.85rem; opacity: 0.7; margin-bottom: 15px; flex: 1; }
 
+        /* نافذة القارئ */
         #reader-modal {
             display: none; position: fixed; inset: 0; background: var(--bg); z-index: 1000;
             flex-direction: column; height: 100vh;
@@ -117,10 +125,24 @@
         .toc-item:hover { background: rgba(37, 99, 235, 0.1); color: var(--primary); }
 
         #viewer {
-            flex: 1; width: 100%; max-width: 850px; margin: 0 auto;
+            flex: 1; width: 100%; max-width: 900px; margin: 0 auto;
             height: 100%; position: relative; background: var(--card);
-            overflow-y: auto;
+            overflow-y: auto; overflow-x: hidden;
         }
+        
+        /* تنسيق صفحات PDF كشريط طويل */
+        .pdf-scroll-container {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 15px; padding: 20px 10px; background: var(--bg);
+        }
+        .pdf-page-wrapper {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); background: #fff;
+            position: relative; max-width: 100%; overflow-x: auto;
+        }
+        body.dark .pdf-page-wrapper canvas {
+            filter: invert(0.88) hue-rotate(180deg);
+        }
+
         #reader-status {
             position: absolute; inset: 0; display: flex; justify-content: center; align-items: center;
             text-align: center; padding: 20px; font-size: 1.1rem; color: var(--text); z-index: 5;
@@ -144,8 +166,8 @@
     <h1>📚 مكتبتي الرقمية</h1>
     <div class="header-actions">
         <label class="upload-btn">
-            📂 فتح كتاب من جهازي
-            <input type="file" accept=".epub" style="display:none" onchange="openLocalBook(event)">
+            📂 فتح كتاب (EPUB / PDF)
+            <input type="file" accept=".epub,.pdf" style="display:none" onchange="openLocalBook(event)">
         </label>
         <button class="outline" onclick="toggleTheme()">🌓 المظهر</button>
     </div>
@@ -162,26 +184,27 @@
 
 <div class="grid" id="books-grid"></div>
 
+<!-- نافذة القارئ الإلكتروني -->
 <div id="reader-modal">
     <div class="reader-bar">
         <div class="reader-controls">
             <button class="outline" onclick="closeReader()">✖ إغلاق</button>
-            <button class="outline" onclick="toggleToc()">📑 الفهرس</button>
+            <button class="outline" id="toc-btn" onclick="toggleToc()">📑 الفهرس</button>
         </div>
         
         <span id="reading-title" style="font-weight:bold;"></span>
         
         <div class="reader-controls">
             <button class="outline" id="flow-toggle-btn" onclick="toggleFlowMode()">📜 شريط طويل</button>
-            <button class="outline" onclick="changeFont(-10)">أ-</button>
-            <button class="outline" onclick="changeFont(10)">أ+</button>
+            <button class="outline" onclick="changeZoom(-1)">أ-</button>
+            <button class="outline" onclick="changeZoom(1)">أ+</button>
             <button class="outline" onclick="toggleTheme()">🌓</button>
         </div>
     </div>
 
     <div class="reader-body">
         <div id="toc-sidebar">
-            <h3>📑 فهرس الفصول</h3>
+            <h3>📑 فهرس الكتاب</h3>
             <div id="toc-list"></div>
         </div>
         <div id="viewer">
@@ -190,35 +213,11 @@
     </div>
 
     <div class="reader-nav">
-        <button class="outline" onclick="rendition && rendition.prev()">⬆ السابق</button>
+        <button class="outline" onclick="goPrev()">⬆ السابق</button>
         <span id="progress-text">جاري الحساب...</span>
-        <button class="outline" onclick="rendition && rendition.next()">التالي ⬇</button>
+        <button class="outline" onclick="goNext()">التالي ⬇</button>
     </div>
 </div>
 
 <script>
-    let allBooks = [];
-    let book, rendition;
-    let fontSize = 115;
-    let currentBookKey = "";
-    let isScrolledMode = true;
-
-    async function loadBooks() {
-        try {
-            const res = await fetch('books.json');
-            allBooks = await res.json();
-            renderBooks(allBooks);
-        } catch (e) {
-            document.getElementById('books-grid').innerHTML = '<p style="text-align:center; grid-column:1/-1;">حدث خطأ في تحميل قائمة الكتب.</p>';
-        }
-    }
-
-    function renderBooks(books) {
-        const grid = document.getElementById('books-grid');
-        grid.innerHTML = books.map((b, index) => `
-            <div class="book-card">
-                <div class="book-cover-wrapper alt-${index % 4}">
-                    <div class="cover-title">${b.title}</div>
-                    <div class="cover-author">${b.author}</div>
-                    ${b.cover ? `<img src="${b.cover}" alt="${b.title}" onerror="this.style.display='none'">` : ''}
-                </div>
+    // إعداد محرك PDF.js
